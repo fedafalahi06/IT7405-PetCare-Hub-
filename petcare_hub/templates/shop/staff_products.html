@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load petcare %}
+{% block title %}Manage products{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Products</h1>
+  <a href="{% url 'product_create' %}" class="btn btn-pc"><i class="bi bi-plus-lg"></i> New product</a>
+</div>
+<div class="table-responsive card shadow-sm"><table class="table table-hover mb-0">
+  <thead class="table-light"><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Active</th><th></th></tr></thead>
+  <tbody>
+  {% for p in products %}
+  <tr class="{% if p.stock < 5 %}table-warning{% endif %}"><td>{{ p.name }}</td><td>{{ p.get_category_display }}</td><td>{{ p.price|bhd }}</td><td>{{ p.stock }}</td>
+    <td>{% if p.is_active %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
+    <td class="text-end"><a href="{% url 'product_edit' p.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+      <a href="{% url 'product_delete' p.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a></td></tr>
+  {% endfor %}
+  </tbody></table></div>
+{% endblock %}

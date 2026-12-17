@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Book a vet appointment{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <div class="card shadow-sm"><div class="card-body p-4">
+    <h1 class="h4 mb-1"><i class="bi bi-calendar-plus text-danger"></i> Book a vet appointment</h1>
+    <p class="text-muted">Clinic hours: 8:00 – 20:00. Your request will show as <span class="badge bg-warning text-dark">Pending</span> until the clinic confirms it.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "core/_form_fields.html" %}
+      <button class="btn btn-pc">Request appointment</button>
+      <a href="{% url 'appointment_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

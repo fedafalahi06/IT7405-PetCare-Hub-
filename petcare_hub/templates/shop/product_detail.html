@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load petcare %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block breadcrumb %}<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'product_list' %}">Shop</a></li><li class="breadcrumb-item"><a href="{% url 'product_list' %}?category={{ product.category }}">{{ product.get_category_display }}</a></li><li class="breadcrumb-item active">{{ product.name }}</li></ol></nav>{% endblock %}
+{% block content %}
+<div class="card shadow-sm"><div class="row g-0">
+  <div class="col-md-5"><div class="product-thumb h-100" style="min-height:260px;font-size:7rem">
+    {% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}">{% else %}<i class="bi {{ product.category|category_icon }}"></i>{% endif %}</div></div>
+  <div class="col-md-7"><div class="card-body p-4">
+    <h1 class="h3">{{ product.name }}</h1>
+    <div class="h4 text-pc">{{ product.price|bhd }}</div>
+    <p>{{ product.description }}</p>
+    <p>{% for t in product.tags %}<span class="badge rounded-pill text-bg-light border me-1">#{{ t }}</span>{% endfor %}</p>
+    <p class="text-muted">{% if product.stock %}{{ product.stock }} in stock{% else %}Out of stock{% endif %}</p>
+    <form method="post" action="{% url 'cart_add' product.pk %}" class="d-flex gap-2" style="max-width:280px">{% csrf_token %}
+      <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" aria-label="Quantity">
+      <button class="btn btn-pc text-nowrap" {% if not product.stock %}disabled{% endif %}><i class="bi bi-cart-plus"></i> Add to cart</button>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load petcare %}
+{% block title %}Manage vet appointments{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3"><i class="bi bi-calendar-week"></i> Vet appointments</h1>
+<div class="d-flex flex-wrap gap-3 justify-content-between mb-3">
+  <ul class="nav nav-pills">
+    <li class="nav-item"><a class="nav-link {% if not status %}active{% endif %}" href="?when={{ when }}">All statuses</a></li>
+    {% for value, label in statuses %}<li class="nav-item"><a class="nav-link {% if status == value %}active{% endif %}" href="?when={{ when }}&status={{ value }}">{{ label }}</a></li>{% endfor %}
+  </ul>
+  <div class="btn-group" role="group" aria-label="Date range">
+    {% for value, label in whens %}<a class="btn btn-sm {% if when == value %}btn-pc{% else %}btn-outline-secondary{% endif %}" href="?when={{ value }}{% if status %}&status={{ status }}{% endif %}">{{ label }}</a>{% endfor %}
+  </div>
+</div>
+<div class="table-responsive card shadow-sm"><table class="table table-hover mb-0">
+  <thead class="table-light"><tr><th>Date & time</th><th>Pet</th><th>Owner</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for a in appointments %}
+  <tr><td>{{ a.scheduled_at|date:"d M Y H:i" }}</td><td><a href="{% url 'pet_detail' a.pet.pk %}">{{ a.pet.name }}</a></td><td>{{ a.owner.username }}</td><td>{{ a.reason }}</td>
+    <td><span class="badge bg-{{ a.status|badge }}">{{ a.get_status_display }}</span></td>
+    <td><div class="d-flex gap-1 flex-wrap">
+      <form method="post" action="{% url 'staff_appointment_status' a.pk %}" class="d-flex gap-1">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <select name="status" class="form-select form-select-sm" style="width:auto">
+          {% for value, label in statuses %}<option value="{{ value }}" {% if a.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select><button class="btn btn-sm btn-outline-primary">Update</button></form>
+      <a href="{% url 'medical_record_create' a.pet.pk %}?appointment={{ a.pk }}" class="btn btn-sm btn-success" title="Write medical record"><i class="bi bi-file-medical"></i></a>
+    </div></td></tr>
+  {% empty %}<tr><td colspan="6" class="text-muted text-center py-4">No appointments found.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% with query="when="|add:when|add:"&status="|add:status|add:"&" %}{% include "core/_pagination.html" %}{% endwith %}
+{% endblock %}

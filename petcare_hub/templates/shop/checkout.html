@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load petcare %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Checkout</h1>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card shadow-sm"><div class="card-body p-4">
+    <h2 class="h5">Delivery address</h2>
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "core/_form_fields.html" %}
+      <p class="small text-muted">Payment: cash on delivery.</p>
+      <button class="btn btn-pc btn-lg"><i class="bi bi-bag-check"></i> Place order</button>
+    </form>
+  </div></div></div>
+  <div class="col-lg-5"><div class="card shadow-sm"><div class="card-header bg-white"><strong>Order summary</strong></div>
+    <ul class="list-group list-group-flush">
+      {% for l in lines %}<li class="list-group-item d-flex justify-content-between"><span>{{ l.quantity }} × {{ l.product.name }}</span><span>{{ l.line_total|bhd }}</span></li>{% endfor %}
+      <li class="list-group-item d-flex justify-content-between fw-bold"><span>Total</span><span>{{ total|bhd }}</span></li>
+    </ul></div></div>
+</div>
+{% endblock %}

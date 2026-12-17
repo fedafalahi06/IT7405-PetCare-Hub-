@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load petcare %}
+{% block title %}My pets{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0"><i class="bi bi-heart"></i> My pets</h1>
+  <a href="{% url 'pet_create' %}" class="btn btn-pc"><i class="bi bi-plus-lg"></i> Add a pet</a>
+</div>
+<div class="row row-cols-1 row-cols-md-3 g-4">
+  {% for pet in pets %}
+  <div class="col"><div class="card h-100 shadow-sm dept-card">
+    <div class="card-body">
+      <div class="pet-emoji">{{ pet.species|species_emoji }}</div>
+      <h2 class="h5">{{ pet.name }}</h2>
+      <p class="text-muted mb-2">{{ pet.get_species_display }}{% if pet.breed %} · {{ pet.breed }}{% endif %}{% if pet.weight_kg %} · {{ pet.weight_kg }} kg{% endif %}</p>
+      {% for a in pet.allergies %}<span class="badge text-bg-danger me-1">Allergy: {{ a }}</span>{% endfor %}
+    </div>
+    <div class="card-footer bg-white d-flex gap-2">
+      <a href="{% url 'pet_detail' pet.pk %}" class="btn btn-sm btn-outline-primary">Profile & records</a>
+      <a href="{% url 'appointment_book' %}?pet={{ pet.pk }}" class="btn btn-sm btn-outline-success">Book vet</a>
+    </div>
+  </div></div>
+  {% empty %}
+  <div class="col-12"><div class="alert alert-info">You have not added any pets yet. <a href="{% url 'pet_create' %}">Add your first pet</a>.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

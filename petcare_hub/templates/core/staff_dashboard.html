@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% load petcare %}
+{% block title %}Staff dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4"><i class="bi bi-shield-lock"></i> Staff dashboard</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat-card shadow-sm text-center"><div class="card-body"><div class="display-6">{{ counts.pets }}</div><div class="text-muted">Registered pets</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card shadow-sm text-center"><div class="card-body"><div class="display-6">{{ counts.today_vet }}</div><div class="text-muted">Vet visits today</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card shadow-sm text-center"><div class="card-body"><div class="display-6">{{ counts.upcoming_grooming }}</div><div class="text-muted">Upcoming grooming</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card shadow-sm text-center"><div class="card-body"><div class="display-6">{{ counts.orders }}</div><div class="text-muted">Shop orders</div></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="card shadow-sm h-100">
+    <div class="card-header bg-white d-flex justify-content-between"><strong>Pending vet appointments</strong><a href="{% url 'staff_appointments' %}?status=pending">View all</a></div>
+    <ul class="list-group list-group-flush">
+      {% for a in pending_vet %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>{{ a.scheduled_at|date:"d M H:i" }} · <strong>{{ a.pet.name }}</strong> ({{ a.owner.username }})<br><small class="text-muted">{{ a.reason }}</small></span>
+        <form method="post" action="{% url 'staff_appointment_status' a.pk %}">{% csrf_token %}
+          <input type="hidden" name="status" value="confirmed"><input type="hidden" name="next" value="{{ request.path }}">
+          <button class="btn btn-sm btn-success"><i class="bi bi-check2"></i> Confirm</button></form>
+      </li>
+      {% empty %}<li class="list-group-item text-muted">Nothing pending 🎉</li>{% endfor %}
+    </ul></div></div>
+  <div class="col-lg-6"><div class="card shadow-sm h-100">
+    <div class="card-header bg-white d-flex justify-content-between"><strong>Pending grooming bookings</strong><a href="{% url 'staff_grooming' %}?status=pending">View all</a></div>
+    <ul class="list-group list-group-flush">
+      {% for b in pending_grooming %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>{{ b.scheduled_at|date:"d M H:i" }} · <strong>{{ b.pet.name }}</strong> — {{ b.service.name }}</span>
+        <form method="post" action="{% url 'staff_grooming_status' b.pk %}">{% csrf_token %}
+          <input type="hidden" name="status" value="confirmed"><input type="hidden" name="next" value="{{ request.path }}">
+          <button class="btn btn-sm btn-success"><i class="bi bi-check2"></i> Confirm</button></form>
+      </li>
+      {% empty %}<li class="list-group-item text-muted">Nothing pending 🎉</li>{% endfor %}
+    </ul></div></div>
+  <div class="col-lg-6"><div class="card shadow-sm h-100">
+    <div class="card-header bg-white d-flex justify-content-between"><strong>Open orders</strong><a href="{% url 'staff_orders' %}">View all</a></div>
+    <ul class="list-group list-group-flush">
+      {% for o in open_orders %}
+      <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{% url 'order_detail' o.pk %}">
+        <span>#{{ o.short_id }} · {{ o.customer.username }} · {{ o.total|bhd }}</span><span class="badge bg-{{ o.status|badge }}">{{ o.get_status_display }}</span></a>
+      {% empty %}<li class="list-group-item text-muted">No open orders.</li>{% endfor %}
+    </ul></div></div>
+  <div class="col-lg-6"><div class="card shadow-sm h-100 border-warning">
+    <div class="card-header bg-white d-flex justify-content-between"><strong><i class="bi bi-exclamation-triangle text-warning"></i> Low stock (&lt; 5)</strong><a href="{% url 'staff_products' %}">Products</a></div>
+    <ul class="list-group list-group-flush">
+      {% for p in low_stock %}
+      <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{% url 'product_edit' p.pk %}"><span>{{ p.name }}</span><span class="badge bg-danger">{{ p.stock }} left</span></a>
+      {% empty %}<li class="list-group-item text-muted">All products well stocked.</li>{% endfor %}
+    </ul></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% load petcare %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Hello, {{ user.first_name|default:user.username }} 👋</h1>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-heart"></i> My pets</strong>
+        <a href="{% url 'pet_create' %}" class="btn btn-sm btn-pc"><i class="bi bi-plus"></i> Add</a>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for pet in pets %}
+        <a href="{% url 'pet_detail' pet.pk %}" class="list-group-item list-group-item-action">{{ pet.species|species_emoji }} {{ pet.name }} <span class="text-muted small">{{ pet.breed }}</span></a>
+        {% empty %}
+        <li class="list-group-item text-muted">No pets yet — add your first one!</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white d-flex justify-content-between"><strong><i class="bi bi-calendar-heart"></i> Upcoming vet appointments</strong>
+        <a href="{% url 'appointment_book' %}" class="btn btn-sm btn-outline-secondary">Book</a></div>
+      <ul class="list-group list-group-flush">
+        {% for a in upcoming_vet %}
+        <li class="list-group-item d-flex justify-content-between"><span>{{ a.scheduled_at|date:"D d M, H:i" }} — <strong>{{ a.pet.name }}</strong>: {{ a.reason }}</span>
+          <span class="badge bg-{{ a.status|badge }}">{{ a.get_status_display }}</span></li>
+        {% empty %}<li class="list-group-item text-muted">No upcoming appointments.</li>{% endfor %}
+      </ul>
+    </div>
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white d-flex justify-content-between"><strong><i class="bi bi-scissors"></i> Upcoming grooming</strong>
+        <a href="{% url 'grooming_book' %}" class="btn btn-sm btn-outline-secondary">Book</a></div>
+      <ul class="list-group list-group-flush">
+        {% for b in upcoming_grooming %}
+        <li class="list-group-item d-flex justify-content-between"><span>{{ b.scheduled_at|date:"D d M, H:i" }} — <strong>{{ b.pet.name }}</strong>: {{ b.service.name }}</span>
+          <span class="badge bg-{{ b.status|badge }}">{{ b.get_status_display }}</span></li>
+        {% empty %}<li class="list-group-item text-muted">No upcoming grooming sessions.</li>{% endfor %}
+      </ul>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between"><strong><i class="bi bi-bag"></i> Recent orders</strong>
+        <a href="{% url 'order_list' %}" class="btn btn-sm btn-outline-secondary">All orders</a></div>
+      <ul class="list-group list-group-flush">
+        {% for o in recent_orders %}
+        <a href="{% url 'order_detail' o.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between">
+          <span>#{{ o.short_id }} · {{ o.created_at|date:"d M Y" }} · {{ o.total|bhd }}</span>
+          <span class="badge bg-{{ o.status|badge }}">{{ o.get_status_display }}</span></a>
+        {% empty %}<li class="list-group-item text-muted">No orders yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

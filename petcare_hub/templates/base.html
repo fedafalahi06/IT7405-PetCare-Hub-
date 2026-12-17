@@ -1,0 +1,105 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PetCare Hub{% endblock %} · PetCare Hub</title>
+  <!-- Bootstrap 5.3 is bundled locally in static/vendor so the site also works offline -->
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-pc shadow-sm">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'home' %}"><i class="bi bi-heart-pulse-fill"></i> PetCare Hub</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto">
+        {% with url=request.resolver_match.url_name %}
+        <li class="nav-item"><a class="nav-link {% if url == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Veterinary</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'appointment_book' %}"><i class="bi bi-calendar-plus"></i> Book appointment</a></li>
+            <li><a class="dropdown-item" href="{% url 'appointment_list' %}"><i class="bi bi-calendar-check"></i> My appointments</a></li>
+            <li><a class="dropdown-item" href="{% url 'pet_list' %}"><i class="bi bi-heart"></i> My pets</a></li>
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Grooming</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'grooming_services' %}"><i class="bi bi-scissors"></i> Services</a></li>
+            <li><a class="dropdown-item" href="{% url 'grooming_book' %}"><i class="bi bi-calendar-plus"></i> Book grooming</a></li>
+            <li><a class="dropdown-item" href="{% url 'grooming_bookings' %}"><i class="bi bi-list-check"></i> My bookings</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link {% if url == 'product_list' %}active{% endif %}" href="{% url 'product_list' %}">Shop</a></li>
+        {% if user.is_staff %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown"><i class="bi bi-shield-lock"></i> Staff</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'staff_dashboard' %}">Staff dashboard</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'staff_appointments' %}">Vet appointments</a></li>
+            <li><a class="dropdown-item" href="{% url 'staff_grooming' %}">Grooming bookings</a></li>
+            <li><a class="dropdown-item" href="{% url 'staff_services' %}">Grooming services</a></li>
+            <li><a class="dropdown-item" href="{% url 'staff_products' %}">Products</a></li>
+            <li><a class="dropdown-item" href="{% url 'staff_orders' %}">Orders</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'admin:index' %}">Django admin site</a></li>
+          </ul>
+        </li>
+        {% endif %}
+        {% endwith %}
+      </ul>
+      <ul class="navbar-nav align-items-lg-center">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'cart' %}"><i class="bi bi-cart3"></i> Cart
+            {% if cart_count %}<span class="badge rounded-pill bg-warning text-dark">{{ cart_count }}</span>{% endif %}</a>
+        </li>
+        {% if user.is_authenticated %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"><i class="bi bi-person-circle"></i> {{ user.first_name|default:user.username }}</a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a class="dropdown-item" href="{% url 'profile' %}">My profile</a></li>
+            <li><a class="dropdown-item" href="{% url 'order_list' %}">My orders</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="dropdown-item">Log out</button></form></li>
+          </ul>
+        </li>
+        {% else %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Log in</a></li>
+        <li class="nav-item"><a class="btn btn-warning btn-sm ms-lg-2" href="{% url 'signup' %}">Sign up</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+  {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+  {% endif %}
+  {% block breadcrumb %}{% endblock %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="bg-dark text-light py-3 mt-auto">
+  <div class="container d-flex flex-column flex-md-row justify-content-between small">
+    <span><i class="bi bi-heart-pulse-fill text-warning"></i> PetCare Hub — Veterinary · Grooming · Pet Shop</span>
+    <span>IT7405 Individual Project · Django + MongoDB + Bootstrap</span>
+  </div>
+</footer>
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

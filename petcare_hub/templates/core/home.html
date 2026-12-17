@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% load petcare %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero p-5 mb-5 shadow">
+  <div class="row align-items-center">
+    <div class="col-lg-8">
+      <h1 class="display-5 fw-bold">Everything your pet needs, in one place.</h1>
+      <p class="lead">Book vet visits, keep medical records, schedule grooming and shop for accessories — all from one account.</p>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn btn-warning btn-lg"><i class="bi bi-speedometer2"></i> Go to my dashboard</a>
+      {% else %}
+        <a href="{% url 'signup' %}" class="btn btn-warning btn-lg">Create a free account</a>
+        <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg ms-2">Log in</a>
+      {% endif %}
+    </div>
+    <div class="col-lg-4 text-center d-none d-lg-block" style="font-size:7rem">🐶🐱</div>
+  </div>
+</section>
+
+<h2 class="h4 mb-3">Our departments</h2>
+<div class="row g-4 mb-5">
+  <div class="col-md-4"><div class="card h-100 dept-card shadow-sm"><div class="card-body">
+    <i class="bi bi-heart-pulse text-danger dept-icon"></i>
+    <h3 class="h5 mt-2">Veterinary Services</h3>
+    <p class="text-muted">Register your pets, book check-ups and see their full medical history.</p>
+    <a href="{% url 'appointment_book' %}" class="btn btn-pc">Book a vet visit</a>
+  </div></div></div>
+  <div class="col-md-4"><div class="card h-100 dept-card shadow-sm"><div class="card-body">
+    <i class="bi bi-scissors text-primary dept-icon"></i>
+    <h3 class="h5 mt-2">Pet Grooming</h3>
+    <p class="text-muted">Baths, haircuts and nail trims by friendly groomers. Track your booking status.</p>
+    <a href="{% url 'grooming_services' %}" class="btn btn-pc">See services</a>
+  </div></div></div>
+  <div class="col-md-4"><div class="card h-100 dept-card shadow-sm"><div class="card-body">
+    <i class="bi bi-bag-heart text-warning dept-icon"></i>
+    <h3 class="h5 mt-2">Accessories Shop</h3>
+    <p class="text-muted">Food, toys, beds and collars, delivered to your door.</p>
+    <a href="{% url 'product_list' %}" class="btn btn-pc">Visit the shop</a>
+  </div></div></div>
+</div>
+
+{% if services %}
+<h2 class="h4 mb-3">Popular grooming services</h2>
+<div class="list-group mb-5 shadow-sm">
+  {% for s in services %}
+  <div class="list-group-item d-flex justify-content-between align-items-center">
+    <div><strong>{{ s.name }}</strong> <span class="text-muted small">· {{ s.duration_minutes }} min</span></div>
+    <span class="badge bg-pc fs-6">{{ s.price|bhd }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if products %}
+<h2 class="h4 mb-3">From the shop</h2>
+<div class="row row-cols-2 row-cols-md-4 g-3">
+  {% for p in products %}
+  <div class="col"><a href="{% url 'product_detail' p.pk %}" class="text-decoration-none text-reset">
+    <div class="card h-100 dept-card shadow-sm">
+      <div class="product-thumb"><i class="bi {{ p.category|category_icon }}"></i></div>
+      <div class="card-body"><h3 class="h6">{{ p.name }}</h3><span class="text-pc fw-bold">{{ p.price|bhd }}</span></div>
+    </div></a></div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

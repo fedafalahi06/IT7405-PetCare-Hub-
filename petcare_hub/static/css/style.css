@@ -1,0 +1,18 @@
+:root { --pc-primary: #0f766e; --pc-accent: #f59e0b; }
+body { background: #f6f8f7; min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+.navbar-brand { font-weight: 700; letter-spacing: .3px; }
+.bg-pc { background: var(--pc-primary) !important; }
+.btn-pc { background: var(--pc-primary); color: #fff; border: none; }
+.btn-pc:hover { background: #115e59; color: #fff; }
+.text-pc { color: var(--pc-primary) !important; }
+.hero { background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%); color: #fff; border-radius: 1rem; }
+.dept-card { transition: transform .15s ease, box-shadow .15s ease; }
+.dept-card:hover { transform: translateY(-4px); box-shadow: 0 .75rem 1.5rem rgba(0,0,0,.08); }
+.dept-icon { font-size: 2.5rem; }
+.product-thumb { height: 140px; display: flex; align-items: center; justify-content: center;
+  font-size: 3.5rem; background: #e6f4f1; color: var(--pc-primary); border-radius: .5rem .5rem 0 0; }
+.product-thumb img { max-height: 140px; max-width: 100%; object-fit: cover; }
+.pet-emoji { font-size: 2.5rem; }
+.stat-card .display-6 { font-weight: 700; color: var(--pc-primary); }
+.table td, .table th { vertical-align: middle; }

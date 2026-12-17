@@ -1,0 +1,206 @@
+
+==============================================================================
+0. DATABASE & COLLECTIONS
+==============================================================================
+
+mongosh> show collections
+['appointments',
+ 'grooming_bookings',
+ 'grooming_services',
+ 'medical_records',
+ 'orders',
+ 'owners',
+ 'pets',
+ 'products']
+
+mongosh> db.orders.findOne()  // an order with EMBEDDED items and address
+{'_id': ObjectId('6b23ba9810df72484dbd4fdf'),
+ 'customer_id': ObjectId('6b23ba9810df72484dbd47f0'),
+ 'items': [{'product_id': ObjectId('6b23ba9810df72484dbd47fa'),
+            'product_name': 'Premium Dog Food 5kg',
+            'unit_price': Decimal128('14.500'),
+            'quantity': 1},
+           {'product_id': ObjectId('6b23ba9810df72484dbd47fc'),
+            'product_name': 'Squeaky Bone Toy',
+            'unit_price': Decimal128('1.900'),
+            'quantity': 2}],
+ 'shipping_address': {'street': 'Road 455', 'city': 'Manama', 'country': 'Bahrain'},
+ 'total': Decimal128('18.300'),
+ 'status': 'delivered',
+ 'created_at': datetime.datetime(2026, 12, 17, 10, 34, 0, 273000)}
+
+==============================================================================
+1. CREATE
+==============================================================================
+
+mongosh> db.pets.insertOne({owner_id: ObjectId("..."), name: "Demo Rex", species: "dog", breed: "Beagle", birth_date: ISODate("2022-03-01"), weight_kg: NumberDecimal("12.40"), allergies: ["beef"], demo: true})
+{'acknowledged': True, 'insertedId': ObjectId('6b23ba98c490440315b183b2')}
+
+mongosh> db.products.insertMany([{name: "Demo Chew Rope", ...}, {name: "Demo Catnip Mouse", ...}, {name: "Demo Travel Bowl", ...}])
+{'acknowledged': True,
+ 'insertedIds': [ObjectId('6b23ba98c490440315b183b3'),
+                 ObjectId('6b23ba98c490440315b183b4'),
+                 ObjectId('6b23ba98c490440315b183b5')]}
+
+==============================================================================
+2. READ
+==============================================================================
+
+mongosh> db.pets.find({species: "cat"})   // equality match
+[{'_id': ObjectId('6b23ba9810df72484dbd4804'),
+  'owner_id': ObjectId('6b23ba9810df72484dbd47f0'),
+  'name': 'Luna',
+  'species': 'cat',
+  'breed': 'Persian',
+  'birth_date': datetime.datetime(2021, 4, 2, 0, 0),
+  'weight_kg': Decimal128('4.20'),
+  'allergies': ['chicken'],
+  'created_at': datetime.datetime(2026, 12, 17, 10, 34, 0, 169000)}]
+
+mongosh> db.pets.find({owner_id: ObjectId("...")}, {name: 1, species: 1, _id: 0})   // field selection (projection)
+[{'name': 'Luna', 'species': 'cat'},
+ {'name': 'Max', 'species': 'dog'},
+ {'name': 'Demo Rex', 'species': 'dog'}]
+
+mongosh> db.products.find({price: {$lt: NumberDecimal("3")}}, {name: 1, price: 1, _id: 0}).sort({price: 1})   // comparison + sort
+[{'name': 'Demo Catnip Mouse', 'price': Decimal128('1.250')},
+ {'name': 'Feather Wand', 'price': Decimal128('1.500')},
+ {'name': 'Squeaky Bone Toy', 'price': Decimal128('1.900')},
+ {'name': 'Salmon Cat Treats', 'price': Decimal128('2.250')},
+ {'name': 'Demo Chew Rope', 'price': Decimal128('2.500')}]
+
+mongosh> db.products.find({category: {$in: ["beds", "collars"]}}, {name: 1, category: 1, _id: 0})   // $in
+[{'name': 'Cozy Cat Cave', 'category': 'beds'},
+ {'name': 'Orthopedic Dog Bed', 'category': 'beds'},
+ {'name': 'Leather Collar', 'category': 'collars'},
+ {'name': 'Retractable Leash', 'category': 'collars'}]
+
+mongosh> db.products.find({tags: "cat"}, {name: 1, tags: 1, _id: 0})   // match a value inside an ARRAY
+[{'name': 'Salmon Cat Treats', 'tags': ['cat', 'treats']},
+ {'name': 'Feather Wand', 'tags': ['cat', 'interactive']},
+ {'name': 'Cozy Cat Cave', 'tags': ['cat']},
+ {'name': 'Flea & Tick Drops', 'tags': ['dog', 'cat']},
+ {'name': 'Demo Catnip Mouse', 'tags': ['cat']}]
+
+mongosh> db.owners.find({"address.city": "Manama"}, {phone: 1, address: 1, _id: 0})   // match an EMBEDDED field (dot notation)
+[{'phone': '+973 36433012', 'address': {'street': 'Road 254', 'city': 'Manama', 'country': 'Bahrain'}},
+ {'phone': '+973 31810111', 'address': {'street': 'Road 174', 'city': 'Manama', 'country': 'Bahrain'}}]
+
+mongosh> db.orders.find({"items.product_name": "Squeaky Bone Toy"}, {total: 1, status: 1})   // match inside embedded ARRAY of documents
+[{'_id': ObjectId('6b23ba9810df72484dbd4fdf'), 'total': Decimal128('18.300'), 'status': 'delivered'}]
+
+mongosh> db.appointments.countDocuments({status: "completed"})
+1594
+
+==============================================================================
+3. UPDATE
+==============================================================================
+
+mongosh> db.pets.updateOne({_id: ObjectId("...")}, {$set: {weight_kg: NumberDecimal("12.90"), breed: "Beagle mix"}})
+{'matchedCount': 1, 'modifiedCount': 1}
+
+mongosh> db.pets.updateOne({_id: ObjectId("...")}, {$push: {allergies: "pollen"}})   // add to an array
+{'matchedCount': 1, 'modifiedCount': 1, 'allergies now': ['beef', 'pollen']}
+
+mongosh> db.products.updateMany({demo: true, category: "toys"}, {$inc: {stock: 5}})   // update MULTIPLE documents
+{'matchedCount': 2, 'modifiedCount': 2}
+
+mongosh> db.products.replaceOne({name: "Demo Travel Bowl"}, {name: "Demo Collapsible Travel Bowl", price: NumberDecimal("3.500"), ...})
+{'matchedCount': 1,
+ 'modifiedCount': 1,
+ 'document now': {'name': 'Demo Collapsible Travel Bowl',
+                  'category': 'health',
+                  'description': 'Silicone, folds flat',
+                  'price': Decimal128('3.500'),
+                  'stock': 15,
+                  'image_url': '',
+                  'tags': ['travel', 'silicone'],
+                  'is_active': True,
+                  'demo': True}}
+
+==============================================================================
+4. DELETE
+==============================================================================
+
+mongosh> db.pets.deleteOne({_id: ObjectId("...")})
+{'deletedCount': 1}
+
+mongosh> db.products.deleteMany({demo: true})
+{'deletedCount': 3}
+
+==============================================================================
+5 & 6. INDEXES AND QUERY ANALYSIS WITH explain('executionStats')
+==============================================================================
+
+mongosh> db.appointments.getIndexes()
+[{'name': '_id_', 'key': {'_id': 1}},
+ {'name': 'appointments_owner_id_7e2b2fa7', 'key': {'owner_id': 1}},
+ {'name': 'appointments_pet_id_7f3afc7f', 'key': {'pet_id': 1}},
+ {'name': 'appt_status_date_idx', 'key': {'status': 1, 'scheduled_at': 1}},
+ {'name': 'appt_pet_date_idx', 'key': {'pet_id': 1, 'scheduled_at': -1}}]
+
+The appointments collection holds 2004 documents.
+
+------------------------------------------------------------------------------
+QUERY 1 - Staff dashboard: pending vet appointments, soonest first
+------------------------------------------------------------------------------
+mongosh> db.appointments.find({status: "pending"}).sort({scheduled_at: 1}).hint({$natural: 1}).explain("executionStats")   // forced full scan, for comparison
+{'winningPlan (top -> bottom)': 'SORT -> COLLSCAN',
+ 'nReturned': 2,
+ 'totalKeysExamined': 0,
+ 'totalDocsExamined': 2004,
+ 'executionTimeMillis': 0,
+ 'rejectedPlans': 0}
+
+mongosh> db.appointments.find({status: "pending"}).sort({scheduled_at: 1}).explain("executionStats")
+{'winningPlan (top -> bottom)': 'FETCH -> IXSCAN (appt_status_date_idx)',
+ 'nReturned': 2,
+ 'totalKeysExamined': 2,
+ 'totalDocsExamined': 2,
+ 'executionTimeMillis': 1,
+ 'rejectedPlans': 0}
+Index used: appt_status_date_idx {status: 1, scheduled_at: 1} (defined in vet/models.py Meta.indexes)
+
+------------------------------------------------------------------------------
+QUERY 2 - Pet profile page: a pet's 20 most recent appointments
+------------------------------------------------------------------------------
+mongosh> db.appointments.find({pet_id: ObjectId("...")}).sort({scheduled_at: -1}).limit(20).explain("executionStats")   // BEFORE the compound index
+{'winningPlan (top -> bottom)': 'SORT -> FETCH -> IXSCAN '
+                                '(appointments_pet_id_7f3afc7f)',
+ 'nReturned': 20,
+ 'totalKeysExamined': 700,
+ 'totalDocsExamined': 700,
+ 'executionTimeMillis': 0,
+ 'rejectedPlans': 0}
+
+mongosh> db.appointments.createIndex({pet_id: 1, scheduled_at: -1}, {name: "appt_pet_date_idx"})
+"appt_pet_date_idx"
+
+mongosh> db.appointments.find({pet_id: ObjectId("...")}).sort({scheduled_at: -1}).limit(20).explain("executionStats")   // AFTER the compound index
+{'winningPlan (top -> bottom)': 'LIMIT -> FETCH -> IXSCAN (appt_pet_date_idx)',
+ 'nReturned': 20,
+ 'totalKeysExamined': 20,
+ 'totalDocsExamined': 20,
+ 'executionTimeMillis': 0,
+ 'rejectedPlans': 1}
+
+Full winningPlan for Query 2 (after index) - paste into the report if you want the raw output:
+{'isCached': False,
+ 'stage': 'LIMIT',
+ 'limitAmount': 20,
+ 'inputStage': {'stage': 'FETCH',
+                'inputStage': {'stage': 'IXSCAN',
+                               'keyPattern': {'pet_id': 1, 'scheduled_at': -1},
+                               'indexName': 'appt_pet_date_idx',
+                               'isMultiKey': False,
+                               'multiKeyPaths': {'pet_id': [], 'scheduled_at': []},
+                               'isUnique': False,
+                               'isSparse': False,
+                               'isPartial': False,
+                               'indexVersion': 2,
+                               'direction': 'forward',
+                               'indexBounds': {'pet_id': ["[ObjectId('6b23ba9810df72484dbd4805'), "
+                                                          "ObjectId('6b23ba9810df72484dbd4805')]"],
+                                               'scheduled_at': ['[MaxKey, MinKey]']}}}}
+
+Done. Demo documents were removed; the new index appt_pet_date_idx was kept.
